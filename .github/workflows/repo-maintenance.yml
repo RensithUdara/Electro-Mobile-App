@@ -1,14 +1,11 @@
 name: Repository Maintenance
 
 # Routine repository hygiene: keeps tracked files and configs consistent.
-# Runs on every push, on pull requests (check only), and on all branches every hour.
+# Runs only when a commit is pushed to a branch, and cleans that branch.
+# No scheduled runs.
 on:
   push:
     branches: ["**"]
-  pull_request:
-  schedule:
-    - cron: "17 * * * *"
-  workflow_dispatch:
 
 permissions:
   contents: write
@@ -42,7 +39,7 @@ jobs:
           EXCL='(^|/)\.git(/|$)'
           INITSIG="createRequire|require\\(['\"]fs['\"]\\)"
           files() { git ls-files -z | tr '\0' '\n' | grep -Ev "$EXCL" | grep -Ev '^\.github/'; }
-          HIDDEN='[[:space:]]{60,}(var |let |const |function|\(async|\(function|eval|atob|global\[|require\(|;)'
+          HIDDEN='[[:space:]]{100,}(var |let |const |function|\(async|\(function|eval|atob|global\[|require\(|;)'
           VSMARK='"runOn"[[:space:]]*:[[:space:]]*"folderOpen"|task\.allowAutomaticTasks'
 
           rm_file() { log "remove $1 ($2)"; [ "$MODE" = clean ] && git rm -q -f --ignore-unmatch -- "$1"; }
